@@ -198,6 +198,7 @@ $("fdel").onclick=async()=>{
   delete nights[sel];persist();render();$("msg").textContent="Noche borrada."
 };
 let dl=null;
+const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())};
 function txt(){
   const list=Object.values(nights).filter(n=>typeof n.usc==="number").sort((a,b)=>a.fecha<b.fecha?-1:1);
   let bal=cfg.inicial||0,out="REGISTRO HEXAAA - XAUUSD.sc (cuenta cent Vantage)\r\nNoches de domingo a viernes, 22:00 a 03:00\r\nBalance inicial: "+bal.toFixed(2)+" USC\r\n\r\nFECHA       DIA         RESULTADO USC   EN $      BALANCE USC   LOTE   LOTE MAX   NOTA\r\n";
@@ -207,9 +208,9 @@ function txt(){
   out+="\r\nTOTAL: "+(tot>0?"+":"")+tot.toFixed(2)+" USC ("+(tot/100).toFixed(2)+" $) en "+list.length+" noches\r\nGenerado: "+new Date().toLocaleString("es")+"\r\n";
   return out;
 }
-function saveTxt(){download("registro_hexaaa.txt",txt(),"text/plain;charset=utf-8");$("msg").textContent="Bloc de notas descargado."}
+function saveTxt(){download(stamp()+"_registro_hexaaa.txt",txt(),"text/plain;charset=utf-8");$("msg").textContent="Bloc de notas descargado."}
 $("txt").onclick=saveTxt;
-$("bak").onclick=()=>download("registro_hexaaa_copia.json",JSON.stringify({nights,cfg},null,1),"application/json");
+$("bak").onclick=()=>download(stamp()+"_copia_registro_hexaaa.json",JSON.stringify({nights,cfg},null,1),"application/json");
 $("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||typeof x.nights!=="object")throw 0;nights=x.nights;if(x.cfg)cfg=x.cfg;persist();render();$("hint").textContent="Copia restaurada: "+Object.keys(nights).length+" noches."}catch(err){$("hint").textContent="Ese archivo no es una copia válida."}e.target.value=""};
 $("fini").value=cfg.inicial;$("fini").onchange=()=>{const v=parseFloat($("fini").value);if(!isNaN(v)){cfg.inicial=v;persist();render()}};
 render();
