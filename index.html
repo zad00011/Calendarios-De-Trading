@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Registro HEXAAA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a personal trading journal for gold nights
+   IDEA a minted gold-bar ledger: a gold band like an ingot face, nights as tiles stamped green or red
+   PICTURE the month calendar, Sunday to Friday, each night tile tinted by its result with a little bar showing size
+   COLOUR gold #c99a2e band, deep ink #1d1a14, warm paper #fffdf7, money green, loss red
+   TYPE Fraunces 700 for title and figures + Manrope
+   LAYOUT laptop: gold band with title and figures, calendar left, night editor right; phone: band, calendar, editor */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf7,#14120e);--ink:light-dark(#1d1a14,#f4efe3);--mute:light-dark(#7a7262,#a39a86);--line:light-dark(#ece4d2,#2c271e);--card:light-dark(#fff,#1c1913);--gold:light-dark(#c99a2e,#d9ad45);--gold2:light-dark(#f3e2b3,#3a2f17);--on:#1d1a14;--up:light-dark(#127a45,#3fcf85);--upbg:light-dark(#dff3e7,#123222);--dn:light-dark(#c8102e,#ff5c72);--dnbg:light-dark(#fbe2e6,#3a141b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.hero{background:linear-gradient(135deg,#e7c25d,#c99a2e 55%,#a87b1c);color:var(--on);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(24px,4vw,44px));padding-bottom:clamp(22px,3vw,36px)}
+.hero .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-end}
+h1{font:700 clamp(32px,4.4vw,50px)/1.04 Fraunces,serif;letter-spacing:-.02em;margin:0}
+.sub{margin:8px 0 0;font-weight:600;opacity:.8}
+.unit{display:flex;background:rgba(255,255,255,.35);border-radius:999px;padding:4px}
+.unit button{font:800 14px Manrope;padding:0 16px;min-height:40px;border:0;border-radius:999px;background:none;color:var(--on);cursor:pointer}
+.unit button[aria-pressed=true]{background:var(--on);color:#f3e2b3}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+@media(min-width:1100px){.figs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fig{background:rgba(255,253,247,.55);border-radius:14px;padding:12px 14px}
+.fig b{display:block;font:700 clamp(20px,2.2vw,27px)/1.1 Fraunces,serif;white-space:nowrap;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.fig span{font-size:13px;font-weight:600;opacity:.75}
+.fig .up{color:#0d6b3b}.fig .dn{color:#a50d25}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.main{display:grid;gap:28px;padding-block:28px 48px}
+@media(min-width:980px){.main{grid-template-columns:minmax(0,1fr) 350px;align-items:start}}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.mhead h2{font:700 30px/1.1 Fraunces,serif;margin:0}.mhead h2::first-letter{text-transform:uppercase}
+.nav{display:flex;gap:8px}
+.nav button{font:800 20px Manrope;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.nav button:disabled{opacity:.3;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.05fr);gap:8px}
+.dow{font-size:13px;font-weight:800;color:var(--mute);padding:0 4px;text-transform:capitalize}
+.dow.sat{opacity:.5}
+.cell{min-height:96px;padding:8px 9px;border-radius:12px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;cursor:pointer;background:var(--card);border:1px solid var(--line);text-align:left;font:inherit;color:inherit;width:100%;position:relative;overflow:hidden}
+.cell:hover{border-color:var(--gold)}
+.cell.sel{border:2px solid var(--gold);box-shadow:0 0 0 3px var(--gold2)}
+.cell.off{background:transparent;border-style:dashed;color:var(--mute);cursor:default}
+.cell.closed{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--line) 6px 7px);border-style:dashed;color:var(--mute);cursor:default}
+.cell.blank{visibility:hidden}
+.cell.pos{background:var(--upbg);border-color:transparent}.cell.neg{background:var(--dnbg);border-color:transparent}
+.n{font-size:13px;font-weight:800;display:flex;justify-content:space-between;align-items:center;width:100%}
+.cell.today .n b{background:var(--gold);color:var(--on);border-radius:999px;padding:0 7px}
+.v{font:700 clamp(12px,1.4vw,17px)/1.1 Fraunces,serif;white-space:nowrap;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.l{font-size:12px;color:var(--mute);font-weight:600}
+.meter{height:5px;border-radius:3px;background:currentColor;opacity:.55}
+.wk{border-radius:12px;background:var(--gold2);padding:8px 10px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.wk .v{font-size:clamp(12px,1.2vw,14px)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;border-top:6px solid var(--gold)}
+.panel h3{font:700 23px/1.15 Fraunces,serif;margin:0;text-transform:none}
+.psub{color:var(--mute);font-size:14px;margin:4px 0 0}
+label{display:block;font-weight:800;font-size:14px;margin:14px 0 5px}
+input,textarea{font:16px Manrope;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+textarea{min-height:72px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btns button{font:800 15px Manrope;padding:0 20px;min-height:44px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.btns .del{background:none;color:var(--dn);border:1px solid var(--dn)}
+.msg{font-size:14px;margin-top:10px;min-height:20px;color:var(--mute)}
+.hint{color:var(--mute);font-size:14px;margin:12px 0 0}
+@media(max-width:600px){.grid{gap:4px}.cell{min-height:66px;padding:5px;border-radius:8px}.v{font-size:12.5px}.l,.meter{display:none}.dow{font-size:12px;padding:0}.wk{padding:5px;border-radius:8px}.wk .v{font-size:12px}.n{font-size:12px}}
+</style>
+</head>
+<body>
+
+<header class="hero pad"><div class="wrap">
+  <div class="row">
+    <div><h1>Registro HEXAAA</h1><p class="sub">Oro XAUUSD.sc · cuenta cent de Vantage · noches de domingo a viernes, de 22:00 a 03:00</p></div>
+    <div class="unit" role="group" aria-label="Unidad"><button id="uUSC" aria-pressed="true">Centavos</button><button id="uUSD" aria-pressed="false">Dólares</button></div>
+  </div>
+  <div class="figs" id="figs"></div>
+</div></header>
+
+<main class="pad"><div class="wrap main">
+  <section>
+    <div class="mhead"><h2 id="mtitle">diciembre 2026</h2><div class="nav"><button id="prev" aria-label="Mes anterior">‹</button><button id="next" aria-label="Mes siguiente">›</button></div></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend"><span><i style="background:var(--upbg);outline:1px solid var(--up)"></i>Noche en ganancia</span><span><i style="background:var(--dnbg);outline:1px solid var(--dn)"></i>Noche en pérdida</span><span><i style="background:var(--gold2)"></i>Total de la semana</span><span>Cifras en la unidad elegida arriba · sábado: mercado cerrado</span></div>
+    <p class="hint" id="hint">Toca una noche para anotar su resultado. Cada noche se guarda en la fecha en que empieza, a las 22:00.</p>
+    <div class="btns"><button type="button" id="txt">Guardar en bloc de notas (.txt)</button><button type="button" id="bak" class="del" style="color:var(--ink);border-color:var(--ink)">Copia de seguridad (.json)</button><label class="del" style="display:inline-flex;align-items:center;margin:0;padding:0 20px;min-height:44px;border-radius:999px;border:1px solid var(--ink);cursor:pointer;font-weight:800;font-size:15px">Restaurar copia<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+    <div class="row2" style="max-width:420px;margin-top:8px"><div><label for="fini">Balance inicial (USC)</label><input id="fini" type="number" step="0.01" value="20000"></div></div>
+  </section>
+  <aside class="panel" id="panel">
+    <h3 id="ptitle">Noche</h3>
+    <p class="psub" id="psub"></p>
+    <form id="form">
+      <label for="fres">Resultado de la noche (centavos, USC)</label>
+      <input id="fres" type="number" step="0.01" inputmode="decimal" placeholder="por ejemplo 9.98 o -14.41">
+      <div class="row2">
+        <div><label for="flot">Lote base</label><input id="flot" type="number" step="0.01" min="0" placeholder="0.01"></div>
+        <div><label for="fmax">Lote máximo</label><input id="fmax" type="number" step="0.001" min="0" placeholder="0.07"></div>
+      </div>
+      <label for="fnote">Nota</label>
+      <textarea id="fnote" placeholder="Noticias, cestas abiertas al cerrar, cambios de ajustes…"></textarea>
+      <div class="btns"><button type="submit">Guardar noche</button><button type="button" class="del" id="fdel">Borrar</button></div>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="autotxt" style="width:auto"> Al guardar, descargar también el bloc de notas</label>
+      <div class="msg" id="msg" role="status"></div>
+    </form>
+  </aside>
+</div></main>
+
+<script>
+{
+const START="2026-12-03";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const todayIso=iso(new Date());
+const KEY="registro_hexaaa_v1";
+let unit="USC",nights={},cfg={inicial:20000},view=new Date(2026,11,1),sel=todayIso<START?START:todayIso,db=true,canWrite=true;
+try{const x=JSON.parse(localStorage.getItem(KEY)||"{}");if(x.nights)nights=x.nights;if(x.cfg)cfg=x.cfg}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({nights,cfg}));return true}catch(e){return false}};
+const download=(name,text,type)=>{const b=new Blob([text],{type});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+if(new Date(sel+"T12:00").getDay()===6){const d=new Date(sel+"T12:00");d.setDate(d.getDate()+1);sel=iso(d)}
+const fmt=(usc,sign=true,u=true)=>{const v=unit==="USC"?usc:usc/100;const s=(sign&&v>0?"+":"")+v.toLocaleString("es",{minimumFractionDigits:2,maximumFractionDigits:2});return u?s+(unit==="USC"?" USC":" $"):s};
+const U=()=>unit==="USC"?"USC":"$";
+const cls=v=>v>0?"up":v<0?"dn":"";
+const dm=s=>s.slice(8)+"/"+s.slice(5,7);
+
+function figs(){
+  const list=Object.values(nights).filter(n=>typeof n.usc==="number");
+  const tot=list.reduce((s,n)=>s+n.usc,0),pos=list.filter(n=>n.usc>0).length,neg=list.filter(n=>n.usc<0).length;
+  const best=list.reduce((m,n)=>!m||n.usc>m.usc?n:m,null),worst=list.reduce((m,n)=>!m||n.usc<m.usc?n:m,null);
+  const maxLot=list.reduce((m,n)=>Math.max(m,+n.lotemax||0),0);
+  const f=[[fmt((cfg.inicial||0)+tot,false,false),"Balance estimado ("+U()+")",""],[fmt(tot,true,false),"Total desde el 3 dic ("+U()+")",cls(tot)],[pos+" / "+neg,"Noches + / −",""],
+    [best?fmt(best.usc,true,false):"—","Mejor noche"+(best?" · "+dm(best.fecha):""),best?cls(best.usc):""],[worst?fmt(worst.usc,true,false):"—","Peor noche"+(worst?" · "+dm(worst.fecha):""),worst?cls(worst.usc):""],
+    [maxLot?maxLot.toFixed(3):"—","Lote máximo visto",maxLot>0.07?"dn":""]];
+  $("figs").innerHTML=f.map(x=>`<div class="fig"><b class="${x[2]}">${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join("");
+}
+
+function grid(){
+  const y=view.getFullYear(),m=view.getMonth();
+  $("mtitle").textContent=view.toLocaleDateString("es",{month:"long",year:"numeric"});
+  $("prev").disabled=(y===2026&&m===11);
+  const first=new Date(y,m,1),off=first.getDay(),days=new Date(y,m+1,0).getDate();
+  const vals=Object.values(nights).map(n=>Math.abs(n.usc||0)),big=Math.max(1,...vals);
+  let h=["dom","lun","mar","mié","jue","vie","sáb","semana"].map((d,i)=>`<div class="dow${i===6?" sat":""}">${d}</div>`).join("");
+  let cells=[];for(let i=0;i<off;i++)cells.push(null);for(let d=1;d<=days;d++)cells.push(new Date(y,m,d));while(cells.length%7)cells.push(null);
+  for(let w=0;w<cells.length;w+=7){
+    let wt=0,wn=0;
+    for(let k=0;k<7;k++){
+      const d=cells[w+k];
+      if(!d){h+=`<div class="cell blank"></div>`;continue}
+      const id=iso(d),n=nights[id],sat=d.getDay()===6,before=id<START;
+      if(sat){h+=`<div class="cell closed"><span class="n"><b>${d.getDate()}</b></span><span class="l">cerrado</span></div>`;continue}
+      if(before){h+=`<div class="cell off"><span class="n"><b>${d.getDate()}</b></span></div>`;continue}
+      const v=n&&typeof n.usc==="number"?n.usc:null;if(v!==null){wt+=v;wn++}
+      const c=["cell",v>0?"pos":v<0?"neg":"",id===todayIso?"today":"",id===sel?"sel":""].join(" ");
+      const bar=v!==null?`<span class="meter ${cls(v)}" style="width:${Math.max(8,Math.round(Math.abs(v)/big*100))}%"></span>`:"";
+      h+=`<button type="button" class="${c}" data-d="${id}" aria-label="Noche del ${id}"><span class="n"><b>${d.getDate()}</b>${n&&n.lotemax?`<span class="l">${esc(n.lotemax)}</span>`:""}</span>${v!==null?`<span class="v ${cls(v)}">${esc(fmt(v,true,false))}</span>`:`<span class="l">sin anotar</span>`}${bar}</button>`;
+    }
+    h+=`<div class="wk">${wn?`<span class="v ${cls(wt)}">${esc(fmt(wt,true,false))}</span><span class="l">${wn} noche${wn>1?"s":""}</span>`:`<span class="l">semana</span>`}</div>`;
+  }
+  $("grid").innerHTML=h;
+  $("grid").querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{sel=b.dataset.d;render();if(innerWidth<980)$("panel").scrollIntoView({behavior:"smooth"})});
+}
+
+function panel(){
+  const n=nights[sel]||{},d=new Date(sel+"T12:00"),nx=new Date(d);nx.setDate(nx.getDate()+1);
+  $("ptitle").textContent="Noche del "+d.toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"});
+  $("psub").textContent="22:00 del "+d.getDate()+" → 03:00 del "+nx.getDate()+(n.actualizado?" · guardada":" · sin anotar");
+  $("fres").value=typeof n.usc==="number"?n.usc:"";$("flot").value=n.lote??"";$("fmax").value=n.lotemax??"";$("fnote").value=n.nota??"";
+  $("fdel").hidden=!nights[sel];
+  [...$("form").elements].forEach(e=>e.disabled=!db||!canWrite);
+}
+function render(){figs();grid();panel()}
+const setU=u=>{unit=u;$("uUSC").setAttribute("aria-pressed",u==="USC");$("uUSD").setAttribute("aria-pressed",u==="USD");render()};
+$("uUSC").onclick=()=>setU("USC");$("uUSD").onclick=()=>setU("USD");
+$("prev").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};
+$("next").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()};
+$("form").addEventListener("submit",async e=>{
+  e.preventDefault();if(!db)return;
+  const r=parseFloat($("fres").value);
+  if(isNaN(r)){$("msg").textContent="Escribe el resultado de la noche en centavos (USC).";return}
+  const doc={fecha:sel,usc:Math.round(r*100)/100,lote:$("flot").value||"",lotemax:$("fmax").value||"",nota:$("fnote").value.slice(0,500),actualizado:new Date().toISOString()};
+  $("msg").textContent="Guardando…";
+  nights[sel]=doc;$("msg").textContent=persist()?"Noche guardada en este navegador.":"No se pudo guardar en el navegador: descarga una copia.";render();if($("autotxt").checked)saveTxt()
+});
+$("fdel").onclick=async()=>{
+  if(!db||!nights[sel])return;
+  if($("fdel").dataset.c!=="1"){$("fdel").dataset.c="1";$("fdel").textContent="¿Seguro? Toca otra vez";return}
+  $("fdel").dataset.c="";$("fdel").textContent="Borrar";
+  delete nights[sel];persist();render();$("msg").textContent="Noche borrada."
+};
+let dl=null;
+function txt(){
+  const list=Object.values(nights).filter(n=>typeof n.usc==="number").sort((a,b)=>a.fecha<b.fecha?-1:1);
+  let bal=cfg.inicial||0,out="REGISTRO HEXAAA - XAUUSD.sc (cuenta cent Vantage)\r\nNoches de domingo a viernes, 22:00 a 03:00\r\nBalance inicial: "+bal.toFixed(2)+" USC\r\n\r\nFECHA       DIA         RESULTADO USC   EN $      BALANCE USC   LOTE   LOTE MAX   NOTA\r\n";
+  const dias=["domingo","lunes","martes","miercoles","jueves","viernes","sabado"];
+  list.forEach(n=>{bal+=n.usc;out+=[n.fecha,dias[new Date(n.fecha+"T12:00").getDay()].padEnd(10),(n.usc>0?"+":"")+n.usc.toFixed(2).padStart(10),(n.usc/100).toFixed(2).padStart(8),bal.toFixed(2).padStart(12),String(n.lote||"-").padStart(5),String(n.lotemax||"-").padStart(8),(n.nota||"").replace(/\s+/g," ")].join("   ")+"\r\n"});
+  const tot=list.reduce((s,n)=>s+n.usc,0);
+  out+="\r\nTOTAL: "+(tot>0?"+":"")+tot.toFixed(2)+" USC ("+(tot/100).toFixed(2)+" $) en "+list.length+" noches\r\nGenerado: "+new Date().toLocaleString("es")+"\r\n";
+  return out;
+}
+function saveTxt(){download("registro_hexaaa.txt",txt(),"text/plain;charset=utf-8");$("msg").textContent="Bloc de notas descargado."}
+$("txt").onclick=saveTxt;
+$("bak").onclick=()=>download("registro_hexaaa_copia.json",JSON.stringify({nights,cfg},null,1),"application/json");
+$("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||typeof x.nights!=="object")throw 0;nights=x.nights;if(x.cfg)cfg=x.cfg;persist();render();$("hint").textContent="Copia restaurada: "+Object.keys(nights).length+" noches."}catch(err){$("hint").textContent="Ese archivo no es una copia válida."}e.target.value=""};
+$("fini").value=cfg.inicial;$("fini").onchange=()=>{const v=parseFloat($("fini").value);if(!isNaN(v)){cfg.inicial=v;persist();render()}};
+render();
+$("hint").textContent="Toca una noche para anotar su resultado. Se guarda en este navegador: descarga la copia de seguridad de vez en cuando.";
+}
+</script>
+</body>
+</html>
