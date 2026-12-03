@@ -16,7 +16,7 @@ Calendario para llevar el registro diario de un bot de trading (configurado para
 
 ## Qué hace
 - Calendario mensual de **domingo a viernes** (sábado cerrado). Cada noche se guarda en la fecha en que empieza (22:00).
-- Anotas: resultado de la noche en **centavos (USC)**, lote base, lote máximo alcanzado y una nota.
+- Anotas: resultado de la noche en **centavos (USC)**, lote base, lote máximo alcanzado, **horas de trading** y una nota. Muestra el total de horas, las horas por semana y la ganancia media por hora.
 - Colorea cada noche (verde ganancia, rojo pérdida), suma cada **semana** y muestra: balance estimado, total, noches +/−, mejor y peor noche, lote máximo visto.
 - Cambia entre **centavos y dólares**.
 - **Guardar en bloc de notas (.txt)**: descarga todo el registro como texto, con la fecha y hora en el nombre (`2026-12-03_2215_registro_hexaaa.txt`), así al ordenar la carpeta por nombre quedan por fecha.

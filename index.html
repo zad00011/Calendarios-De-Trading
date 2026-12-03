@@ -26,8 +26,7 @@ h1{font:700 clamp(32px,4.4vw,50px)/1.04 Fraunces,serif;letter-spacing:-.02em;mar
 .unit{display:flex;background:rgba(255,255,255,.35);border-radius:999px;padding:4px}
 .unit button{font:800 14px Manrope;padding:0 16px;min-height:40px;border:0;border-radius:999px;background:none;color:var(--on);cursor:pointer}
 .unit button[aria-pressed=true]{background:var(--on);color:#f3e2b3}
-.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
-@media(min-width:1100px){.figs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
 @media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .fig{background:rgba(255,253,247,.55);border-radius:14px;padding:12px 14px}
 .fig b{display:block;font:700 clamp(20px,2.2vw,27px)/1.1 Fraunces,serif;white-space:nowrap;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
@@ -105,6 +104,8 @@ textarea{min-height:72px;resize:vertical}
         <div><label for="flot">Lote base</label><input id="flot" type="number" step="0.01" min="0" placeholder="0.01"></div>
         <div><label for="fmax">Lote máximo</label><input id="fmax" type="number" step="0.001" min="0" placeholder="0.07"></div>
       </div>
+      <label for="fhor">Horas de trading</label>
+      <input id="fhor" type="number" step="0.25" min="0" max="24" placeholder="5 (de 22:00 a 03:00)">
       <label for="fnote">Nota</label>
       <textarea id="fnote" placeholder="Noticias, cestas abiertas al cerrar, cambios de ajustes…"></textarea>
       <div class="btns"><button type="submit">Guardar noche</button><button type="button" class="del" id="fdel">Borrar</button></div>
@@ -137,9 +138,10 @@ function figs(){
   const tot=list.reduce((s,n)=>s+n.usc,0),pos=list.filter(n=>n.usc>0).length,neg=list.filter(n=>n.usc<0).length;
   const best=list.reduce((m,n)=>!m||n.usc>m.usc?n:m,null),worst=list.reduce((m,n)=>!m||n.usc<m.usc?n:m,null);
   const maxLot=list.reduce((m,n)=>Math.max(m,+n.lotemax||0),0);
+  const hrs=list.reduce((s,n)=>s+(+n.horas||0),0),tH=list.filter(n=>+n.horas>0).reduce((s,n)=>s+n.usc,0);
   const f=[[fmt((cfg.inicial||0)+tot,false,false),"Balance estimado ("+U()+")",""],[fmt(tot,true,false),"Total desde el 3 dic ("+U()+")",cls(tot)],[pos+" / "+neg,"Noches + / −",""],
     [best?fmt(best.usc,true,false):"—","Mejor noche"+(best?" · "+dm(best.fecha):""),best?cls(best.usc):""],[worst?fmt(worst.usc,true,false):"—","Peor noche"+(worst?" · "+dm(worst.fecha):""),worst?cls(worst.usc):""],
-    [maxLot?maxLot.toFixed(3):"—","Lote máximo visto",maxLot>0.07?"dn":""]];
+    [maxLot?maxLot.toFixed(3):"—","Lote máximo visto",maxLot>0.07?"dn":""],[hrs?hrs.toLocaleString("es",{maximumFractionDigits:2})+" h":"—","Horas de trading",""],[hrs?fmt(tH/hrs,true,false):"—","Media por hora ("+U()+")",hrs?cls(tH):""]];
   $("figs").innerHTML=f.map(x=>`<div class="fig"><b class="${x[2]}">${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join("");
 }
 
@@ -152,19 +154,19 @@ function grid(){
   let h=["dom","lun","mar","mié","jue","vie","sáb","semana"].map((d,i)=>`<div class="dow${i===6?" sat":""}">${d}</div>`).join("");
   let cells=[];for(let i=0;i<off;i++)cells.push(null);for(let d=1;d<=days;d++)cells.push(new Date(y,m,d));while(cells.length%7)cells.push(null);
   for(let w=0;w<cells.length;w+=7){
-    let wt=0,wn=0;
+    let wt=0,wn=0,wh=0;
     for(let k=0;k<7;k++){
       const d=cells[w+k];
       if(!d){h+=`<div class="cell blank"></div>`;continue}
       const id=iso(d),n=nights[id],sat=d.getDay()===6,before=id<START;
       if(sat){h+=`<div class="cell closed"><span class="n"><b>${d.getDate()}</b></span><span class="l">cerrado</span></div>`;continue}
       if(before){h+=`<div class="cell off"><span class="n"><b>${d.getDate()}</b></span></div>`;continue}
-      const v=n&&typeof n.usc==="number"?n.usc:null;if(v!==null){wt+=v;wn++}
+      const v=n&&typeof n.usc==="number"?n.usc:null;if(v!==null){wt+=v;wn++;wh+=+n.horas||0}
       const c=["cell",v>0?"pos":v<0?"neg":"",id===todayIso?"today":"",id===sel?"sel":""].join(" ");
       const bar=v!==null?`<span class="meter ${cls(v)}" style="width:${Math.max(8,Math.round(Math.abs(v)/big*100))}%"></span>`:"";
-      h+=`<button type="button" class="${c}" data-d="${id}" aria-label="Noche del ${id}"><span class="n"><b>${d.getDate()}</b>${n&&n.lotemax?`<span class="l">${esc(n.lotemax)}</span>`:""}</span>${v!==null?`<span class="v ${cls(v)}">${esc(fmt(v,true,false))}</span>`:`<span class="l">sin anotar</span>`}${bar}</button>`;
+      h+=`<button type="button" class="${c}" data-d="${id}" aria-label="Noche del ${id}"><span class="n"><b>${d.getDate()}</b>${n&&n.lotemax?`<span class="l">${esc(n.lotemax)}</span>`:""}</span>${v!==null?`<span class="v ${cls(v)}">${esc(fmt(v,true,false))}</span>`:`<span class="l">sin anotar</span>`}${n&&+n.horas>0?`<span class="l">${esc(n.horas)} h</span>`:""}${bar}</button>`;
     }
-    h+=`<div class="wk">${wn?`<span class="v ${cls(wt)}">${esc(fmt(wt,true,false))}</span><span class="l">${wn} noche${wn>1?"s":""}</span>`:`<span class="l">semana</span>`}</div>`;
+    h+=`<div class="wk">${wn?`<span class="v ${cls(wt)}">${esc(fmt(wt,true,false))}</span><span class="l">${wn} noche${wn>1?"s":""}${wh?" · "+wh+" h":""}</span>`:`<span class="l">semana</span>`}</div>`;
   }
   $("grid").innerHTML=h;
   $("grid").querySelectorAll("button[data-d]").forEach(b=>b.onclick=()=>{sel=b.dataset.d;render();if(innerWidth<980)$("panel").scrollIntoView({behavior:"smooth"})});
@@ -174,7 +176,7 @@ function panel(){
   const n=nights[sel]||{},d=new Date(sel+"T12:00"),nx=new Date(d);nx.setDate(nx.getDate()+1);
   $("ptitle").textContent="Noche del "+d.toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"});
   $("psub").textContent="22:00 del "+d.getDate()+" → 03:00 del "+nx.getDate()+(n.actualizado?" · guardada":" · sin anotar");
-  $("fres").value=typeof n.usc==="number"?n.usc:"";$("flot").value=n.lote??"";$("fmax").value=n.lotemax??"";$("fnote").value=n.nota??"";
+  $("fres").value=typeof n.usc==="number"?n.usc:"";$("flot").value=n.lote??"";$("fmax").value=n.lotemax??"";$("fhor").value=n.horas??"";$("fnote").value=n.nota??"";
   $("fdel").hidden=!nights[sel];
   [...$("form").elements].forEach(e=>e.disabled=!db||!canWrite);
 }
@@ -187,7 +189,7 @@ $("form").addEventListener("submit",async e=>{
   e.preventDefault();if(!db)return;
   const r=parseFloat($("fres").value);
   if(isNaN(r)){$("msg").textContent="Escribe el resultado de la noche en centavos (USC).";return}
-  const doc={fecha:sel,usc:Math.round(r*100)/100,lote:$("flot").value||"",lotemax:$("fmax").value||"",nota:$("fnote").value.slice(0,500),actualizado:new Date().toISOString()};
+  const doc={fecha:sel,usc:Math.round(r*100)/100,lote:$("flot").value||"",lotemax:$("fmax").value||"",horas:$("fhor").value===""?"":Math.round(parseFloat($("fhor").value)*100)/100,nota:$("fnote").value.slice(0,500),actualizado:new Date().toISOString()};
   $("msg").textContent="Guardando…";
   nights[sel]=doc;$("msg").textContent=persist()?"Noche guardada en este navegador.":"No se pudo guardar en el navegador: descarga una copia.";render();if($("autotxt").checked)saveTxt()
 });
@@ -201,11 +203,11 @@ let dl=null;
 const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())};
 function txt(){
   const list=Object.values(nights).filter(n=>typeof n.usc==="number").sort((a,b)=>a.fecha<b.fecha?-1:1);
-  let bal=cfg.inicial||0,out="REGISTRO HEXAAA - XAUUSD.sc (cuenta cent Vantage)\r\nNoches de domingo a viernes, 22:00 a 03:00\r\nBalance inicial: "+bal.toFixed(2)+" USC\r\n\r\nFECHA       DIA         RESULTADO USC   EN $      BALANCE USC   LOTE   LOTE MAX   NOTA\r\n";
+  let bal=cfg.inicial||0,out="REGISTRO HEXAAA - XAUUSD.sc (cuenta cent Vantage)\r\nNoches de domingo a viernes, 22:00 a 03:00\r\nBalance inicial: "+bal.toFixed(2)+" USC\r\n\r\nFECHA       DIA         RESULTADO USC   EN $      BALANCE USC   LOTE   LOTE MAX   HORAS   NOTA\r\n";
   const dias=["domingo","lunes","martes","miercoles","jueves","viernes","sabado"];
-  list.forEach(n=>{bal+=n.usc;out+=[n.fecha,dias[new Date(n.fecha+"T12:00").getDay()].padEnd(10),(n.usc>0?"+":"")+n.usc.toFixed(2).padStart(10),(n.usc/100).toFixed(2).padStart(8),bal.toFixed(2).padStart(12),String(n.lote||"-").padStart(5),String(n.lotemax||"-").padStart(8),(n.nota||"").replace(/\s+/g," ")].join("   ")+"\r\n"});
+  list.forEach(n=>{bal+=n.usc;out+=[n.fecha,dias[new Date(n.fecha+"T12:00").getDay()].padEnd(10),((n.usc>0?"+":"")+n.usc.toFixed(2)).padStart(10),(n.usc/100).toFixed(2).padStart(8),bal.toFixed(2).padStart(12),String(n.lote||"-").padStart(5),String(n.lotemax||"-").padStart(8),String(n.horas===""||n.horas==null?"-":n.horas).padStart(5),(n.nota||"").replace(/\s+/g," ")].join("   ")+"\r\n"});
   const tot=list.reduce((s,n)=>s+n.usc,0);
-  out+="\r\nTOTAL: "+(tot>0?"+":"")+tot.toFixed(2)+" USC ("+(tot/100).toFixed(2)+" $) en "+list.length+" noches\r\nGenerado: "+new Date().toLocaleString("es")+"\r\n";
+  out+="\r\nTOTAL: "+(tot>0?"+":"")+tot.toFixed(2)+" USC ("+(tot/100).toFixed(2)+" $) en "+list.length+" noches · "+list.reduce((s,n)=>s+(+n.horas||0),0)+" horas de trading\r\nGenerado: "+new Date().toLocaleString("es")+"\r\n";
   return out;
 }
 function saveTxt(){download(stamp()+"_registro_hexaaa.txt",txt(),"text/plain;charset=utf-8");$("msg").textContent="Bloc de notas descargado."}
