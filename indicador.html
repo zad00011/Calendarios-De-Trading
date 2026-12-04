@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Indicador Oro Estocástico</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion (product page), sober
+   IDEA a TradingView chart of gold: the product is the chart itself
+   PICTURE large live-drawn XAUUSD 5m chart with EMAs, COMPRA label, stats table, timeframe dots
+   COLOUR deep graphite ground, gold accent, chart green/red as working colours
+   TYPE Red Hat Display + Red Hat Text
+   LAYOUT title left + chart right on laptop; title, chart, CTA stacked on phone */
+:root{color-scheme:light;--bg:#ffffff;--panel:#fff8e6;--line:#f0e2bd;--ink:#16130a;--mute:#5d5643;--gold:#f5b800;--gold2:#ffd84a;--up:#12a150;--dn:#e8362f}
+.hero-band{background:radial-gradient(1200px 500px at 85% 10%,#fff1b8,transparent 60%),linear-gradient(180deg,#fffaea,#ffffff)}
+.card{--line:#262c38;--mute:#9aa3b2;--ink:#eef0f4;--up:#26c281;--dn:#ff5a52;background:#11151d;border-color:#11151d;box-shadow:0 20px 50px -20px rgba(180,130,0,.45)}
+.chart-top b{color:#fff}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text",system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-block:12px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font:800 17px "Red Hat Display",sans-serif}
+.logo i{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--gold2),var(--gold));display:grid;place-items:center;color:#2a1d00;font-style:normal;font-size:14px}
+nav ul{display:flex;gap:20px;list-style:none;margin:0;padding:0;font-size:14px;color:var(--mute);flex-wrap:wrap}
+nav ul a{text-decoration:none}nav ul a:hover{color:var(--ink)}
+.hero{display:grid;gap:40px;align-items:center}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.kick{color:#b07d00;font-weight:600;font-size:15px;margin-bottom:14px}
+h1{font-size:clamp(36px,5vw,56px);font-weight:800}
+h1 span{background:linear-gradient(90deg,#f5a400,#ffcc1a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mute);font-size:17px;margin:18px 0 26px;max-width:34em}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:999px;font:600 15px "Red Hat Text",sans-serif;text-decoration:none;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.btn.main{background:var(--gold);border-color:var(--gold);color:#221700}
+.btn:hover{filter:brightness(1.1)}.btn:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.facts{display:flex;gap:28px;margin-top:30px;flex-wrap:wrap}
+.facts b{display:block;font:800 24px "Red Hat Display",sans-serif;color:var(--ink)}
+.facts span{font-size:13px;color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.chart-top{display:flex;justify-content:space-between;padding:12px 16px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line)}
+.chart-top b{color:var(--ink)}
+.fig{position:relative;height:clamp(320px,38vw,440px)}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{font-size:13px;color:var(--mute);text-align:center;margin-top:10px}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:800;margin-bottom:12px}
+.sub{color:var(--mute);max-width:44em;margin:0 0 30px}
+.rules{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr))}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.rule h3{font-size:20px;margin-bottom:8px}
+.rule p{margin:0;color:var(--mute);font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;margin-bottom:12px}
+.t-up{background:color-mix(in srgb,var(--up) 18%,transparent);color:var(--up)}
+.t-dn{background:color-mix(in srgb,var(--dn) 18%,transparent);color:var(--dn)}
+.t-g{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold)}
+.feat{display:grid;gap:0 40px}
+@media(min-width:760px){.feat{grid-template-columns:1fr 1fr}}
+.feat div{display:grid;grid-template-columns:28px 1fr;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.feat svg{width:28px;height:28px}
+.feat b{display:block;font-weight:600}.feat span{color:var(--mute);font-size:15px}
+.split{display:grid;gap:40px}
+@media(min-width:900px){.split{grid-template-columns:1fr 1fr}}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:14px;padding:12px 0}
+ol.steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--gold);color:#221700;font-weight:800;display:grid;place-items:center}
+ol.steps span{color:var(--mute);font-size:15px;display:block}
+ul.rec{margin:0;padding:0;list-style:none}
+ul.rec li{padding:12px 0 12px 26px;border-bottom:1px solid var(--line);position:relative;color:var(--mute)}
+ul.rec li::before{content:"";position:absolute;left:4px;top:21px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+ul.rec b{color:var(--ink);font-weight:600}
+.risk{border:1px solid color-mix(in srgb,var(--dn) 45%,var(--line));background:color-mix(in srgb,var(--dn) 7%,var(--panel));border-radius:14px;padding:20px 22px;color:var(--mute);font-size:15px;margin-top:22px}
+.risk b{color:var(--ink)}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:22px}
+summary{cursor:pointer;padding:16px 20px;font-weight:600}
+pre{overflow-x:auto;margin:0;padding:18px 20px;border-top:1px solid var(--line);font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#cfd5df;background:#11151d;border-radius:0 0 14px 14px;max-height:460px}
+.cta{text-align:center;background:linear-gradient(135deg,#ffd84a,#f5b800)}
+.cta .sub{color:#4a3a00}.cta .btn.main{background:#16130a;border-color:#16130a;color:#ffd84a}.cta .btn{border-color:#16130a}
+#ok{color:#16130a!important}
+.rule{box-shadow:0 8px 24px -16px rgba(180,130,0,.5)}
+.cta h2{margin-bottom:12px}.cta .btns{justify-content:center}
+#ok{color:var(--up);font-size:14px;min-height:22px;margin-top:12px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+
+<nav><div class="wrap">
+  <div class="logo"><i>Au</i>Oro Estocástico</div>
+  <ul><li><a href="https://wa.me/573052044629?text=Hola%2C%20quiero%20acceso%20al%20indicador%20Oro%20Estoc%C3%A1stico.%20Mi%20usuario%20de%20TradingView%20es%3A%20" style="color:#12a150;font-weight:600">WhatsApp</a></li><li><a href="#como">Cómo funciona</a></li><li><a href="#grafico">Qué ves</a></li><li><a href="#instalar">Instalar</a></li><li><a href="#riesgo">Riesgo</a></li></ul>
+</div></nav>
+
+<section class="band hero-band"><div class="wrap hero">
+  <div>
+    <div class="kick">Indicador para TradingView · XAUUSD 5 min</div>
+    <h1>El oro, con <span>señales claras</span> y su propio marcador</h1>
+    <p class="lead">Un indicador que marca cada COMPRA y VENTA en el oro con su stop y su objetivo, lee la tendencia en seis temporalidades y lleva la cuenta de tu día, tu semana y tu mes.</p>
+    <div class="btns"><a class="btn main" href="https://wa.me/573052044629?text=Hola%2C%20quiero%20acceso%20al%20indicador%20Oro%20Estoc%C3%A1stico.%20Mi%20usuario%20de%20TradingView%20es%3A%20">Escríbeme por WhatsApp</a><a class="btn" href="#como">Ver cómo funciona</a></div>
+    <div class="facts"><div><b>5 min</b><span>temporalidad</span></div><div><b>1.5 R</b><span>objetivo por operación</span></div><div><b>1 h 30</b><span>cierre por tiempo</span></div></div>
+  </div>
+  <div>
+    <div class="card">
+      <div class="chart-top"><span><b>XAUUSD</b> · 5 min</span><span>Estrategia Oro Estocástico</span></div>
+      <div class="fig" id="fig"></div>
+    </div>
+    <div class="cap">Imagen ilustrativa. No representa resultados reales.</div>
+  </div>
+</div></section>
+
+<section class="band" id="como"><div class="wrap">
+  <h2>Cómo funciona</h2>
+  <p class="sub">Tres reglas, siempre las mismas. Solo opera a favor de la tendencia principal y cada operación sale con su salida ya definida.</p>
+  <div class="rules">
+    <div class="rule"><span class="tag t-up">▲ Compra</span><h3>Encima de la EMA 200</h3><p>El precio está por encima de la EMA 200 y el Estocástico (14, 3) sale de la zona de 20 hacia arriba.</p></div>
+    <div class="rule"><span class="tag t-dn">▼ Venta</span><h3>Debajo de la EMA 200</h3><p>El precio está por debajo de la EMA 200 y el Estocástico baja desde la zona de 80.</p></div>
+    <div class="rule"><span class="tag t-g">⏱ Salida</span><h3>Stop, objetivo o tiempo</h3><p>Stop a 1.5 ATR, objetivo a 1.5 veces el riesgo. Si no toca ninguno, cierra a las 18 velas (1 h 30).</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="grafico"><div class="wrap">
+  <h2>Todo lo que ves en el gráfico</h2>
+  <p class="sub">Cada elemento se puede encender o apagar desde los ajustes del indicador.</p>
+  <div class="feat" id="feat"></div>
+</div></section>
+
+<section class="band" id="instalar"><div class="wrap split">
+  <div>
+    <h2>Empieza en 4 pasos</h2>
+    <ol class="steps">
+      <li><div><b>Abre XAUUSD en 5 minutos</b><span>En TradingView, con el símbolo del oro de tu bróker.</span></div></li>
+      <li><div><b>Solicita tu acceso</b><span>Escríbenos por <a href="https://wa.me/573052044629?text=Hola%2C%20quiero%20acceso%20al%20indicador%20Oro%20Estoc%C3%A1stico.%20Mi%20usuario%20de%20TradingView%20es%3A%20">WhatsApp (+57 305 204 4629)</a> con tu usuario de TradingView y te damos acceso.</span></div></li>
+      <li><div><b>Añádelo al gráfico</b><span>En Indicadores → «Solo por invitación», elige Oro Estocástico.</span></div></li>
+      <li><div><b>Ajusta tu zona horaria</b><span>En Ajustes → Paneles, para que «HOY» empiece a tu medianoche (por defecto GMT-6).</span></div></li>
+    </ol>
+  </div>
+  <div>
+    <h2>Recomendaciones de uso</h2>
+    <ul class="rec">
+      <li><b>Pruébalo primero en demo</b> o en una cuenta cent antes de usar dinero real.</li>
+      <li><b>Evita las noticias fuertes</b> (NFP, IPC, FOMC): el oro se mueve sin respetar el stop.</li>
+      <li><b>Las órdenes las pones tú.</b> El indicador avisa; no opera en tu cuenta.</li>
+      <li><b>El precio del CFD puede diferir</b> del que ve TradingView según el bróker.</li>
+    </ul>
+  </div>
+</div>
+<div class="wrap">
+  <div class="risk" id="riesgo"><b>Riesgo:</b> ningún indicador garantiza ganancias. En nuestras pruebas históricas (agosto–noviembre 2026, velas de 5 min) la estrategia quedó cerca del punto de equilibrio. El apalancamiento multiplica las pérdidas y puedes perder parte o todo tu capital. Herramienta educativa, no es asesoría financiera.</div>
+</div></section>
+
+<section class="band cta" id="acceso"><div class="wrap">
+  <h2>Ponlo en tu gráfico hoy</h2>
+  <p class="sub" style="margin-inline:auto">Escríbenos por WhatsApp con tu usuario de TradingView y te activamos el indicador. WhatsApp: +57 305 204 4629</p>
+  <div class="btns"><a class="btn main" href="https://wa.me/573052044629?text=Hola%2C%20quiero%20acceso%20al%20indicador%20Oro%20Estoc%C3%A1stico.%20Mi%20usuario%20de%20TradingView%20es%3A%20">Solicitar acceso por WhatsApp</a><a class="btn" href="#instalar">Ver los pasos</a></div>
+</div></section>
+
+<footer class="band"><div class="wrap"><span>Oro Estocástico · indicador para TradingView</span><span>WhatsApp +57 305 204 4629 · Uso educativo. No es asesoría financiera.</span></div></footer>
+
+<script>
+{
+const feats=[
+["arrow","Señales COMPRA / VENTA","Etiqueta con precio de entrada, SL y TP, y flechas blancas de entrada y salida."],
+["ema","EMA 50 y EMA 200","La 200 filtra la dirección; la 50 muestra la tendencia de corto plazo."],
+["bos","BOS y CHoCH","Rupturas de estructura en verde hacia arriba y en rojo hacia abajo."],
+["trend","Nueva tendencia","Aviso y fondo suave verde o rojo cuando la estructura cambia de dirección."],
+["dots","Seis temporalidades","Puntos de 5m, 15m, 30m, 1h, 4h y diario: verde alcista, rojo bajista."],
+["table","Tabla de estadísticas","Hoy, semana y mes: operaciones, TP, SL, parciales y winrate."],
+["bell","Alertas","Aviso al entrar, al cerrar por tiempo y al cambiar la tendencia."],
+["clock","Cierre por tiempo","Si no toca stop ni objetivo, te dice cuándo salir y cuánto falta."]];
+const ic={arrow:'<path d="M14 4v20M7 11l7-7 7 7" stroke="var(--up)" stroke-width="2.4" fill="none" stroke-linecap="round"/>',ema:'<path d="M3 20C9 18 12 9 25 7" stroke="var(--gold)" stroke-width="2.2" fill="none"/><path d="M3 23C11 22 15 15 25 13" stroke="#fff" stroke-width="2.2" fill="none" opacity=".7"/>',bos:'<path d="M3 14h22" stroke="var(--up)" stroke-width="2" stroke-dasharray="3 3"/><path d="M5 22l6-12 5 8 7-14" stroke="var(--ink)" stroke-width="2" fill="none"/>',trend:'<rect x="3" y="3" width="22" height="22" rx="5" fill="var(--up)" opacity=".25"/><path d="M7 19l6-6 4 3 5-7" stroke="var(--up)" stroke-width="2.4" fill="none"/>',dots:'<circle cx="6" cy="14" r="3.5" fill="var(--up)"/><circle cx="14" cy="14" r="3.5" fill="var(--up)"/><circle cx="22" cy="14" r="3.5" fill="var(--dn)"/>',table:'<rect x="4" y="4" width="20" height="20" rx="3" stroke="var(--gold)" stroke-width="2" fill="none"/><path d="M4 11h20M4 17h20M13 4v20" stroke="var(--gold)" stroke-width="1.6"/>',bell:'<path d="M8 19V13a6 6 0 0 1 12 0v6l2 2H6z" stroke="var(--gold)" stroke-width="2" fill="none"/><circle cx="14" cy="24" r="2" fill="var(--gold)"/>',clock:'<circle cx="14" cy="14" r="10" stroke="var(--gold)" stroke-width="2" fill="none"/><path d="M14 8v6l4 3" stroke="var(--gold)" stroke-width="2" fill="none"/>'};
+document.getElementById('feat').innerHTML=feats.map(f=>`<div><svg viewBox="0 0 28 28">${ic[f[0]]}</svg><p style="margin:0"><b>${f[1]}</b><span>${f[2]}</span></p></div>`).join('');
+
+let s=42;const r=()=>(s=s*16807%2147483647)/2147483647;
+const N=64,C=[];let p=4180;
+for(let i=0;i<N;i++){const d=i<18?-2.2:i<26?.4:2.6;const o=p,c=o+d+(r()-.5)*9;C.push({o,c,h:Math.max(o,c)+r()*4,l:Math.min(o,c)-r()*4});p=c}
+const ema=(n)=>{let k=2/(n+1),e=C[0].c;return C.map(x=>e=x.c*k+e*(1-k))};
+const e50=ema(14),e200=ema(40).map((v,i)=>v-10+i*.05);
+const fig=document.getElementById('fig');
+const draw=()=>{const W=fig.clientWidth,H=fig.clientHeight,narrow=W<520;
+ const TW=narrow?0:170,cw=W-TW-14,top=18,bot=56;
+ const lo=Math.min(...C.map(x=>x.l))-8,hi=Math.max(...C.map(x=>x.h))+8;
+ const y=v=>top+(hi-v)/(hi-lo)*(H-top-bot),bw=cw/N,x=i=>8+i*bw+bw/2;
+ let g='';
+ for(let k=0;k<5;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="0" x2="${cw}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`}
+ g+=`<rect x="${x(26)}" y="${top}" width="${cw-x(26)}" height="${H-top-bot}" fill="var(--up)" opacity=".06"/>`;
+ C.forEach((k,i)=>{const col=k.c>=k.o?'var(--up)':'var(--dn)';g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${y(k.h)}" y2="${y(k.l)}" stroke="${col}"/><rect x="${x(i)-bw*.32}" width="${bw*.64}" y="${y(Math.max(k.o,k.c))}" height="${Math.max(1.5,Math.abs(y(k.o)-y(k.c)))}" fill="${col}"/>`});
+ const pl=a=>a.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+ g+=`<path d="${pl(e50)}" stroke="var(--gold)" stroke-width="1.6" fill="none"/><path d="${pl(e200)}" stroke="#fff" stroke-opacity=".7" stroke-width="2" fill="none"/>`;
+ const bi=22,bl=Math.min(...C.slice(12,22).map(k=>k.l)),bh=C[17].h;
+ g+=`<line x1="${x(10)}" x2="${x(29)}" y1="${y(bh)}" y2="${y(bh)}" stroke="var(--up)" stroke-dasharray="4 3"/><text x="${x(19)}" y="${y(bh)-6}" fill="var(--up)" font-size="12" text-anchor="middle">CHoCH</text>`;
+ const ent=36,ep=C[ent].c,ly=Math.min(y(C[ent].l)+34,H-bot-8);
+ g+=`<path d="M${x(ent)} ${y(C[ent].l)+6}l-5 9h10z" fill="#fff"/>`;
+ g+=`<g transform="translate(${Math.max(4,x(ent)-52)},${ly})"><rect width="104" height="50" rx="6" fill="#1f8a4c"/><text x="8" y="16" font-size="12" font-weight="700" fill="#fff">COMPRA ${ep.toFixed(2)}</text><text x="8" y="31" font-size="11" fill="#fff">SL ~${(ep-12).toFixed(2)}</text><text x="8" y="44" font-size="11" fill="#fff">TP ~${(ep+18).toFixed(2)}</text></g>`;
+ const xi=54;g+=`<line x1="${x(ent)}" y1="${y(ep)}" x2="${x(xi)}" y2="${y(C[xi].c)}" stroke="var(--up)" stroke-dasharray="2 3"/><text x="${x(xi)+6}" y="${y(C[xi].c)+4}" fill="var(--up)" font-size="12" font-weight="600">+18.00</text>`;
+ const tf=['5m','15m','30m','1h','4h','D'],tc=[1,1,1,1,0,1];
+ const dx=narrow?W-6*30-10:cw-6*30-6;g+=`<rect x="${dx-6}" y="${H-48}" width="${6*30+8}" height="40" rx="6" fill="#000" opacity=".45"/>`;
+ tf.forEach((t,i)=>{g+=`<circle cx="${dx+12+i*30}" cy="${H-34}" r="6" fill="${tc[i]?'var(--up)':'var(--dn)'}"/><text x="${dx+12+i*30}" y="${H-14}" fill="var(--mute)" font-size="10" text-anchor="middle">${t}</text>`});
+ if(!narrow){const rows=[['▲ Alcista','Fuera','var(--up)'],['HOY',''],['Operaciones','5'],['Ganadas (TP)','2','var(--up)'],['Perdidas (SL)','1','var(--dn)'],['Parciales','2'],['Winrate hoy','67%'],['SEMANA',''],['Winrate semana','58%'],['MES',''],['Winrate mes','61%']];
+  const tx=W-TW-4;g+=`<rect x="${tx}" y="10" width="${TW-6}" height="${rows.length*20+12}" rx="8" fill="#000" opacity=".5"/>`;
+  rows.forEach((q,i)=>{const yy=30+i*20,hd=q[1]==='';g+=`<text x="${tx+10}" y="${yy}" font-size="11.5" fill="${hd?'#fff':'var(--mute)'}" font-weight="${hd?700:400}">${q[0]}</text><text x="${tx+TW-16}" y="${yy}" font-size="11.5" text-anchor="end" fill="${q[2]||'#fff'}">${q[1]}</text>`})}
+ fig.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`};
+const ro=new ResizeObserver(draw);ro.observe(fig);
+}
+</script>
+
+</body>
+</html>
